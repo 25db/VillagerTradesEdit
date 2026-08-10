@@ -1,0 +1,61 @@
+name: Build Plugin
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 设置 JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+
+      - name: 设置 Maven 镜像 (国内加速, 失败可忽略)
+        run: |
+          mkdir -p ~/.m2
+          cat > ~/.m2/settings.xml <<'EOF'
+          <settings>
+            <mirrors>
+              <mirror>
+                <id>aliyun</id>
+                <mirrorOf>central</mirrorOf>
+                <url>https://maven.aliyun.com/repository/public</url>
+              </mirror>
+            </mirrors>
+          </settings>
+          EOF
+
+      - name: 构建 (mvn package)
+        run: mvn -B clean package
+
+      - name: 上传构建产物 (artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: VillagerTradesEdit-jar
+          path: target/*.jar
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: 创建 Release (仅 tag 触发)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: target/*.jar
+          generate_release_notes: true
+          draft: false
+          prerelease: false
