@@ -5,7 +5,6 @@ import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.plugin.Plugin;
 
-import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 /**
@@ -72,8 +71,8 @@ public class FoliaScheduler {
      */
     public void runForEntityDelayed(Entity entity, Runnable task, long delayTicks) {
         if (folia) {
-            long delayMs = Math.max(0, delayTicks) * 50L;
-            entity.getScheduler().runDelayed(plugin, t -> task.run(), null, delayMs, TimeUnit.MILLISECONDS);
+            // Folia 1.21.11: EntityScheduler.runDelayed(plugin, consumer, retired, ticks)
+            entity.getScheduler().runDelayed(plugin, t -> task.run(), null, Math.max(0, delayTicks));
         } else {
             Bukkit.getScheduler().runTaskLater(plugin, task, delayTicks);
         }
@@ -106,8 +105,8 @@ public class FoliaScheduler {
      */
     public void runGlobalDelayed(long delayTicks, Consumer<Object> task) {
         if (folia) {
-            long delayMs = Math.max(0, delayTicks) * 50L;
-            Bukkit.getGlobalRegionScheduler().runDelayed(plugin, t -> task.accept(t), delayMs, TimeUnit.MILLISECONDS);
+            // Folia 1.21.11: GlobalRegionScheduler.runDelayed(plugin, consumer, ticks)
+            Bukkit.getGlobalRegionScheduler().runDelayed(plugin, t -> task.accept(t), Math.max(0, delayTicks));
         } else {
             Bukkit.getScheduler().runTaskLater(plugin, () -> task.accept(null), delayTicks);
         }
