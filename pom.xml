@@ -24,11 +24,11 @@
     </repositories>
 
     <dependencies>
-        <!-- Folia API (1.21.1)。若使用 Paper, 可替换为 io.papermc.paper:paper-api -->
+        <!-- Folia API (1.21.11)。若使用 Paper, 可替换为 io.papermc.paper:paper-api -->
         <dependency>
             <groupId>dev.folia</groupId>
             <artifactId>folia-api</artifactId>
-            <version>1.21.1-R0.1-SNAPSHOT</version>
+            <version>1.21.11-R0.1-SNAPSHOT</version>
             <scope>provided</scope>
         </dependency>
     </dependencies>
